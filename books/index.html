@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Books by Mudita</title>
+<meta name="description" content="Books by Mudita, available on Amazon.">
+<link rel="icon" href="img/mandala-cover.svg" type="image/svg+xml">
+<style>
+  :root{--ink:#2b2340;--muted:#6b6483;--bg:#fffaf3;--card:#fff;--accent:#6d4aff;--accent2:#e58aa8;--line:#eadfce}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:var(--bg);line-height:1.6}
+  .sans{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  header{text-align:center;padding:72px 20px 40px}
+  header h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 10px;letter-spacing:-.5px}
+  header p{margin:0 auto;max-width:560px;color:var(--muted);font-size:1.15rem}
+  .eyebrow{display:inline-block;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  main{max-width:1000px;margin:0 auto;padding:0 20px 80px}
+  .book{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:40px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px;margin-bottom:32px;box-shadow:0 10px 30px rgba(60,40,90,.06)}
+  .cover{position:relative}
+  .cover img{width:100%;display:block;border-radius:6px;box-shadow:0 12px 28px rgba(60,40,90,.25);aspect-ratio:1/1;object-fit:cover}
+  .badge{position:absolute;top:12px;left:12px;background:var(--ink);color:#fff;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+  .badge.pub{background:#1f8a5b}
+  .book h2{margin:0;font-size:2rem;line-height:1.2}
+  .sub{color:var(--muted);font-size:1.1rem;margin:6px 0 16px;font-style:italic}
+  .book ul{padding-left:20px;margin:14px 0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  .meta span{font-size:.85rem;background:#f4ecff;color:#4a3a8a;padding:4px 12px;border-radius:999px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:13px 26px;border-radius:12px;font-weight:600;margin-top:8px}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.off{background:#e9e4f2;color:#8a82a3;cursor:default;pointer-events:none}
+  footer{text-align:center;color:var(--muted);padding:30px 20px 50px;font-size:.9rem;border-top:1px solid var(--line)}
+  footer a{color:var(--accent)}
+  @media(max-width:720px){.book{grid-template-columns:1fr;padding:22px}.cover{max-width:340px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow sans">The Bookshelf</span>
+  <h1>Books by Mudita</h1>
+  <p>Every book I publish, with links to get your copy on Amazon.</p>
+</header>
+<main id="books" class="sans" aria-live="polite"></main>
+<footer class="sans">
+  As an Amazon author, books are sold and shipped by Amazon.
+  &nbsp;·&nbsp; <a href="../">Back to my homepage</a>
+</footer>
+<script src="books.js"></script>
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = u => /^https:\/\/([a-z0-9-]+\.)*(amazon\.[a-z.]+|amzn\.(to|com)|a\.co)(\/|$)/i.test(u||'') ? u : '';
+  document.getElementById('books').innerHTML = (window.BOOKS||[]).map(b => {
+    const url = safeUrl(b.amazonUrl);
+    const live = b.status === 'published' && url;
+    const meta = [b.format, b.pages && b.pages + ' pages', b.price, b.isbn && 'ISBN ' + b.isbn].filter(Boolean).map(m => `<span>${esc(m)}</span>`).join('');
+    return `<article class="book">
+      <div class="cover"><img src="${esc(b.cover)}" alt="Cover of ${esc(b.title)}"><span class="badge ${live?'pub':''}">${live?'Available now':'Coming soon'}</span></div>
+      <div>
+        <h2>${esc(b.title)}</h2>
+        <p class="sub">${esc(b.subtitle)}</p>
+        <p>${esc(b.description)}</p>
+        <ul>${(b.highlights||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+        <div class="meta">${meta}</div>
+        ${live ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Buy on Amazon</a>` : `<span class="btn off">Amazon link coming soon</span>`}
+      </div>
+    </article>`;
+  }).join('');
+</script>
+</body>
+</html>
